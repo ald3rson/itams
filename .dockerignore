@@ -1,0 +1,39 @@
+.git
+.github
+.idea
+.vscode
+.DS_Store
+
+# Secrets / local env (the real .env is bind-mounted at runtime)
+.env
+.env.*
+!.env.example
+
+# Installed / built inside the image
+vendor
+node_modules
+public/build
+public/hot
+public/storage
+
+# Generated caches (the committed ones include dev-only providers like debugbar)
+bootstrap/cache/*.php
+
+# Runtime data
+storage/*.key
+storage/logs/*
+storage/debugbar/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/testing/*
+storage/framework/views/*
+*.log
+
+# Docker files and the database dump are not needed in the app image
+docker/mysql
+docker-compose*.yml
+Dockerfile
+.dockerignore
+
+tests
+phpunit.xml

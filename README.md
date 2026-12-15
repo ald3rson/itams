@@ -1,66 +1,100 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# ITAMS – ITMS Asset Management System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Laravel 11 + Filament 3 application for IT asset, service and ticket management.
 
-## About Laravel
+## Run locally with Docker
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Two containers:
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Container   | What runs inside                                                  | Host port |
+|-------------|-------------------------------------------------------------------|-----------|
+| `itams-app` | nginx + PHP 8.3-FPM (Filament), queue worker, scheduler (supervisord) | `8080`    |
+| `itams-db`  | MariaDB 11.4 (MySQL-compatible)                                   | `3307`    |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Requirements
 
-## Learning Laravel
+- Docker Desktop (or Docker Engine with Compose v2)
+- A database dump (`.sql` or `.sql.gz`). Dumps are **not** in this repository.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### First start
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+1. Put the database dump in `docker/mysql/init/`, for example:
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+   ```
+   docker/mysql/init/isd03212026.sql
+   ```
 
-## Laravel Sponsors
+   It is imported automatically the first time the database container starts.
+   The folder is gitignored so the dump is never pushed.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+2. Create your `.env`:
 
-### Premium Partners
+   ```bash
+   cp .env.example .env        # PowerShell: Copy-Item .env.example .env
+   ```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+   The defaults work as-is for local use. Change `DB_PASSWORD` / `DB_ROOT_PASSWORD`
+   for anything beyond your own machine.
 
-## Contributing
+3. Build and start:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+   ```bash
+   docker compose up -d --build
+   ```
 
-## Code of Conduct
+   The first start takes a few minutes while the image builds and the dump is imported.
+   `APP_KEY` is generated into your `.env` automatically if it is empty.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+4. Open http://localhost:8080 and sign in with an existing account.
 
-## Security Vulnerabilities
+### Create a local admin account
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Microsoft sign-in needs Azure credentials and a registered redirect URL, so locally
+it is easier to create your own admin:
 
-## License
+```bash
+docker compose exec app php artisan make:filament-user
+docker compose exec app php artisan shield:super-admin --user=<new user id>
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Everyday commands
+
+```bash
+docker compose ps                      # status
+docker compose logs -f app             # nginx / PHP / queue logs
+docker compose up -d --build           # rebuild after code changes
+docker compose exec app php artisan migrate   # run new migrations
+docker compose exec app sh             # shell in the app container
+docker compose down                    # stop (data is kept)
+```
+
+### Re-import the database from scratch
+
+The dump is only imported when the database volume is empty. To start over
+(this **deletes** the local database and uploaded files):
+
+```bash
+docker compose down -v
+docker compose up -d
+```
+
+### Connect with MySQL Workbench / DBeaver
+
+| Setting  | Value                                  |
+|----------|----------------------------------------|
+| Host     | `127.0.0.1`                            |
+| Port     | `3307` (`DB_FORWARD_PORT`)             |
+| User     | `DB_USERNAME` from `.env` (or `root`)  |
+| Password | `DB_PASSWORD` (or `DB_ROOT_PASSWORD`)  |
+| Database | `DB_DATABASE` (`isd`)                  |
+
+### Notes
+
+- **Mail** is set to `log` in `.env.example`. Ticket notifications are emailed to the
+  users in the database, so keep it that way unless you mean to send real mail.
+  Messages appear in `storage/logs/laravel.log` inside the container.
+- **APP_KEY**: user names are encrypted with it when saved. Do not change it once you have data.
+- **Uploaded files** from production (`storage/app/public`) are not part of the dump.
+  Copy them in with `docker cp <folder>/. itams-app:/var/www/html/storage/app/public/`.
+- **Times look off by a few hours?** Set `APP_TIMEZONE` in `.env` to match the production server
+  (for example `Asia/Manila`), then `docker compose restart app`.

@@ -4,3 +4,9 @@ vendor/
 node_modules/
 storage/*.key
 *.log
+
+# Database dumps contain real user data: never commit them
+docker/mysql/init/*
+!docker/mysql/init/.gitkeep
+*.sql
+*.sql.gz
