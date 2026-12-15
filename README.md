@@ -33,7 +33,11 @@ Two containers:
    cp .env.example .env        # PowerShell: Copy-Item .env.example .env
    ```
 
-   The defaults work as-is for local use. Change `DB_PASSWORD` / `DB_ROOT_PASSWORD`
+   Then set **`APP_KEY`** to the key of the server the dump came from (ask the team lead).
+   User names are encrypted with it: without it the app runs, but names show as
+   `eyJpdiI6...`. Share the key privately, like the dump; never commit it.
+
+   The other defaults work as-is for local use. Change `DB_PASSWORD` / `DB_ROOT_PASSWORD`
    for anything beyond your own machine.
 
 3. Build and start:
@@ -43,7 +47,8 @@ Two containers:
    ```
 
    The first start takes a few minutes while the image builds and the dump is imported.
-   `APP_KEY` is generated into your `.env` automatically if it is empty.
+   If `APP_KEY` is empty, a new one is generated into your `.env` (names from the dump
+   will then not decrypt).
 
 4. Open http://localhost:8080 and sign in with an existing account.
 
@@ -93,7 +98,9 @@ docker compose up -d
 - **Mail** is set to `log` in `.env.example`. Ticket notifications are emailed to the
   users in the database, so keep it that way unless you mean to send real mail.
   Messages appear in `storage/logs/laravel.log` inside the container.
-- **APP_KEY**: user names are encrypted with it when saved. Do not change it once you have data.
+- **Names show as `eyJpdiI6...`?** Your `APP_KEY` is not the one the data was encrypted with.
+  Put the production key in `APP_KEY`, move your current key to `APP_PREVIOUS_KEYS`
+  (so accounts you created locally still decrypt), then `docker compose restart app`.
 - **Uploaded files** from production (`storage/app/public`) are not part of the dump.
   Copy them in with `docker cp <folder>/. itams-app:/var/www/html/storage/app/public/`.
 - **Times look off by a few hours?** Set `APP_TIMEZONE` in `.env` to match the production server

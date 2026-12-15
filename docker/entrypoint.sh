@@ -20,6 +20,8 @@ env_value() {
 # Generate APP_KEY on first start. Keep it afterwards: user names are encrypted with it.
 if [ -f .env ] && [ -z "$(env_value APP_KEY)" ]; then
     echo "APP_KEY is empty, generating one in .env"
+    echo "WARNING: user names imported from a dump will NOT decrypt with a new key."
+    echo "         Set APP_KEY to the production key to read them (see README)."
     php artisan key:generate --force
 fi
 
