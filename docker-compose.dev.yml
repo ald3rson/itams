@@ -1,0 +1,25 @@
+# Development mode: your code folders are mounted into the app container, so
+# changes to PHP / Blade / config / routes show up on refresh without a rebuild.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+#
+# Trade-off on Windows: with the repo in a normal C:\ folder, every page reads the
+# mounted files through Docker's file sharing and takes ~1.4 s instead of ~0.2 s.
+# Worth it when changing many small things (Blade layouts); otherwise rebuilding
+# (~15-25 s) is usually the better deal. Keeping the repo inside a WSL 2 Linux
+# distro avoids most of the slowdown.
+#
+# After changing queued notifications/jobs, restart the worker:
+#   docker compose exec app supervisorctl restart queue-worker
+#
+# Still rebuild (docker compose up -d --build) after changing composer.json,
+# package.json, the Dockerfile or docker/ configs, or when new Tailwind classes
+# in Filament pages don't show up (the CSS is built into the image).
+services:
+  app:
+    volumes:
+      - ./app:/var/www/html/app
+      - ./config:/var/www/html/config
+      - ./database:/var/www/html/database
+      - ./resources:/var/www/html/resources
+      - ./routes:/var/www/html/routes

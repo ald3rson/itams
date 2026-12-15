@@ -75,6 +75,15 @@ docker compose exec app sh             # shell in the app container
 docker compose down                    # stop (data is kept)
 ```
 
+**Edit code without rebuilding (optional):** mount your code into the container.
+PHP/Blade changes then show on refresh, but on Windows pages get slower (~1.4 s);
+see the notes in `docker-compose.dev.yml`.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+docker compose up -d                   # back to normal mode
+```
+
 ### Re-import the database from scratch
 
 The dump is only imported when the database volume is empty. To start over
