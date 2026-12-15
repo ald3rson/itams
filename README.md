@@ -13,8 +13,10 @@ Two containers:
 
 ### Requirements
 
-- Docker Desktop (or Docker Engine with Compose v2)
-- A database dump (`.sql` or `.sql.gz`). Dumps are **not** in this repository.
+- Docker Desktop (on Windows, with the WSL 2 backend) or Docker Engine with Compose v2
+- From the team lead, shared privately (neither is in this repository):
+  - the database dump (`.sql` or `.sql.gz`)
+  - the production `APP_KEY`
 
 ### First start
 
@@ -95,9 +97,12 @@ docker compose up -d
 
 ### Notes
 
+- **`port is already allocated`?** Another app already uses that port. In `.env`, change
+  `APP_PORT` (and `APP_URL` to match) or `DB_FORWARD_PORT`, then run `docker compose up -d`.
 - **Mail** is set to `log` in `.env.example`. Ticket notifications are emailed to the
   users in the database, so keep it that way unless you mean to send real mail.
   Messages appear in `storage/logs/laravel.log` inside the container.
+  On a real server, set `MAIL_FROM_ADDRESS` to the ticketing mailbox: it is the sender of ticket emails.
 - **Names show as `eyJpdiI6...`?** Your `APP_KEY` is not the one the data was encrypted with.
   Put the production key in `APP_KEY`, move your current key to `APP_PREVIOUS_KEYS`
   (so accounts you created locally still decrypt), then `docker compose restart app`.
