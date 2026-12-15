@@ -11,8 +11,9 @@ FROM php:8.3-fpm-alpine AS base
 COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
+# imagick: simple-qrcode needs it for PNG QR codes (only "suggested" by composer)
 RUN apk add --no-cache nginx supervisor \
-    && install-php-extensions pdo_mysql gd intl zip bcmath exif opcache pcntl \
+    && install-php-extensions pdo_mysql gd intl zip bcmath exif opcache pcntl imagick \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 
 WORKDIR /var/www/html
