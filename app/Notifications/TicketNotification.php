@@ -51,7 +51,7 @@ class TicketNotification extends Notification implements ShouldQueue
     {
         return (new MailMessage)
             ->subject("[Ticket #{$this->jobOrderNo}] {$this->title}")
-            ->from('doe.itms.ticketing@gmail.com', 'ITMS Ticketing System')
+            ->from(config('mail.from.address'), 'ITMS Ticketing System')
             ->greeting('Hello!')
             ->line($this->body)
             ->action('View Ticket', $this->url)

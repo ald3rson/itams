@@ -30,7 +30,7 @@ class TicketController extends Controller
         ]);
         
         // Redirect to the incidents create page
-        return redirect()->to('https://doeitms.eastus2.cloudapp.azure.com/incidents/create?' . $queryParams);
+        return redirect()->to(url('/incidents/create') . '?' . $queryParams);
     }
 
     public function createServiceRequest(Peripheral $peripheral)
@@ -55,6 +55,6 @@ class TicketController extends Controller
         ]);
         
         // Redirect to the service requests create page
-        return redirect()->to('https://doeitms.eastus2.cloudapp.azure.com/service-requests/create?' . $queryParams);
+        return redirect()->to(url('/service-requests/create') . '?' . $queryParams);
     }
 }

@@ -109,8 +109,8 @@
             <div class="dropdown">
                 <button class="dropdown-button">Request Support</button>
                 <div class="dropdown-content">
-                    <a href="https://doeitms.eastus2.cloudapp.azure.com/incidents/create">Report Incident</a>
-                    <a href="https://doeitms.eastus2.cloudapp.azure.com/service-requests/create">Create Service Request</a>
+                    <a href="{{ url('/incidents/create') }}">Report Incident</a>
+                    <a href="{{ url('/service-requests/create') }}">Create Service Request</a>
                 </div>
             </div>
             
